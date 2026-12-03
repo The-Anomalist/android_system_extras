@@ -278,6 +278,13 @@ static void init_bg(struct block_group_info *bg, unsigned int i)
 	bg->block_bitmap = bg->bitmaps;
 	bg->inode_bitmap = bg->bitmaps + info.block_size;
 
+	/* Bits beyond the group's inode count are unavailable, not free.
+	 * The bitmap occupies a full block even when the inode table does not.
+	 */
+	for (u32 inode = info.inodes_per_group;
+	     inode < info.block_size * 8; inode++)
+		bitmap_set_bit(bg->inode_bitmap, inode);
+
 	bg->header_blocks = header_blocks;
 	bg->first_block = aux_info.first_data_block + i * info.blocks_per_group;
 
@@ -814,4 +821,3 @@ int reserve_blocks_for_allocation(struct block_allocation *alloc) {
 	}
 	return 0;
 }
-

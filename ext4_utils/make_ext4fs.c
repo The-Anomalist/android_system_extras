@@ -860,7 +860,12 @@ int make_ext4fs_internal(int fd, const char *_directory, const char *_target_out
 		wipe_block_device(fd, info.len);
 	}
 
-	write_ext4_image(fd, gzip, sparse, crc);
+	int write_status = write_ext4_image(fd, gzip, sparse, crc);
+	if (write_status != 0) {
+		fprintf(stderr, "make_ext4fs: filesystem write failed (%d)\n",
+				write_status);
+		return EXIT_FAILURE;
+	}
 
 	sparse_file_destroy(ext4_sparse_file);
 	ext4_sparse_file = NULL;

@@ -186,7 +186,10 @@ int main(int argc, char **argv)
 		outfd = STDOUT_FILENO;
 	}
 
-	write_ext4_image(outfd, gzip, sparse, crc);
+	if (write_ext4_image(outfd, gzip, sparse, crc) != 0) {
+		fprintf(stderr, "ext2simg: image write failed\n");
+		exit(EXIT_FAILURE);
+	}
 	close(outfd);
 
 	sparse_file_destroy(ext4_sparse_file);
